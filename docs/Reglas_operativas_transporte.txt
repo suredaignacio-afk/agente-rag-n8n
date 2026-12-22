@@ -1,0 +1,57 @@
+MANUAL DE REGLAS OPERATIVAS Y ADMINISTRATIVAS DEL TRANSPORTE
+(Datos genéricos para el proyecto final del curso AI Automation. No son datos reales.)
+
+1. LA EMPRESA
+Transporte de granos organizado como sociedad de dos socios: Martín Gómez y Diego Ferreyra. CUIT de la sociedad: 30999999936.
+Flota de 4 camiones (chasis con acoplado). Cada socio maneja un camión y hay dos choferes contratados.
+La sociedad cobra todos los fletes, paga todos los gastos y reparte la ganancia neta 50% para cada socio.
+La planilla de flota (patentes, conductores y porcentaje de cada chofer) está en la hoja Flota y es la referencia oficial para validar patentes y conductores.
+
+2. CÓMO SE CALCULA EL FLETE DE UN VIAJE
+- La tarifa de cada viaje es la que figura en el campo "Tarifa" de la Carta de Porte Electrónica (CPE), en pesos por tonelada. No se usa la "Tarifa de referencia".
+- El flete se calcula sobre los kilos netos de DESCARGA en destino: flete = kg descarga / 1000 x tarifa por tonelada.
+- Mientras no llegue el dato de descarga, el viaje queda con flete estimado sobre kilos de origen y se recalcula cuando se completa la descarga.
+- Los importes de flete se consideran sin IVA.
+
+3. TARIFAS PACTADAS CON CLIENTES (dadores de carga habituales)
+- Agropecuaria Los Talas S.A. (CUIT 30711111119): tarifa pactada con 10% de descuento sobre la tarifa de referencia. Rango habitual: 40.000 a 48.000 pesos por tonelada.
+- Acopio San Cayetano S.R.L. (CUIT 30722222227): tarifa pactada con 15% de descuento sobre la tarifa de referencia. Rango habitual: 38.000 a 46.000 pesos por tonelada.
+- Cooperativa Agrícola La Unión Ltda. (CUIT 30733333335): tarifa de referencia sin descuento. Rango habitual: 44.000 a 52.000 pesos por tonelada.
+- Regla de control: si la tarifa de una CPE está fuera del rango habitual del cliente, el viaje se registra igual pero con Estado = REVISAR, indicando en Observaciones la tarifa leída y el rango esperado.
+- Si el pagador del flete no es ninguno de estos clientes, el viaje se registra con Estado = REVISAR y la observación "cliente nuevo, confirmar tarifa".
+
+4. PAGO A CHOFERES
+- Los choferes contratados (Lucas Romero y Pablo Acosta) cobran el 18% del flete sin IVA de cada viaje que hacen. Los socios no cobran porcentaje: su ingreso es la mitad de la ganancia de la sociedad.
+- Al pago de cada chofer se le descuentan los adelantos que recibió en el período.
+- Período de liquidación: quincenal (del 1 al 15 y del 16 a fin de mes).
+- Tope de adelantos: cada adelanto individual puede ser de hasta 150.000 pesos. Un adelanto mayor a ese importe se registra con Estado = REVISAR para que lo autorice un socio.
+- Un adelanto a una persona que no figura como conductor en la hoja Flota no es un adelanto: va a la hoja A revisar.
+
+5. GASTOS DE LA SOCIEDAD
+- Todos los gastos (combustible, taller, cubiertas, peajes, seguros, patentes) los paga la sociedad, no cada socio.
+- Categorías válidas: Combustible, Taller y repuestos, Cubiertas, Peajes, Seguros y patentes, Otros.
+- Proveedores habituales y su categoría:
+  - YPF, Shell, Axion, Puma, estaciones de servicio en general: Combustible.
+  - Taller Mecánico Ruta 8 (CUIT 20444444448) y Repuestos El Camionero: Taller y repuestos.
+  - Gomería Don Tito (CUIT 20555555559): Cubiertas.
+  - Autopistas y rutas con cabina de peaje: Peajes.
+  - La Segunda Seguros y Federación Patronal: Seguros y patentes.
+- Si el proveedor no figura en esta lista, se categoriza según el detalle del comprobante; si no se puede saber, categoría Otros y Estado = REVISAR.
+- Un gasto mayor a 1.500.000 pesos que no indique a qué camión corresponde se registra con Estado = REVISAR, porque los gastos grandes se controlan por camión.
+- Combustible: si el ticket trae patente, debe coincidir con una patente de la flota; si no coincide, Estado = REVISAR.
+
+6. FACTURAS A CLIENTES
+- Las factura el transporte con su CUIT (30999999936). Tipo A para responsables inscriptos.
+- Plazo de cobro pactado: 15 días corridos desde la emisión.
+- Si la factura menciona CPE o CTG, se copian para poder cruzar viaje y factura.
+- Una factura a un cliente que no figura en la sección 3 se registra igual, con la observación "cliente nuevo".
+
+7. DOCUMENTOS DUPLICADOS Y CALIDAD
+- Un mismo comprobante (misma CPE, misma clave de gasto, adelanto o factura) no se registra dos veces: la planilla actualiza la fila existente.
+- Foto borrosa, comprobante cortado o datos ilegibles: va a la hoja A revisar indicando qué no se pudo leer.
+- Documentos que no son de la operación (publicidad, resúmenes bancarios completos, documentos personales): A revisar con tipo OTRO.
+
+8. RESULTADO Y REPARTO
+- Resultado de la sociedad en el período = total de fletes sin IVA - pago a choferes - gastos.
+- Cada socio recibe el 50% del resultado.
+- El resultado y el reparto los calcula la hoja Liquidación con fórmulas. El asistente nunca calcula importes: solo registra datos y marca lo que hay que revisar.
